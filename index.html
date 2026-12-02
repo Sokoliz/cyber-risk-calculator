@@ -26,6 +26,7 @@
 
             <nav>
                 <a href="#scenario">Hodnotenie rizika</a>
+                <a href="#assisted-mapping">Asistované mapovanie</a>
                 <a href="#mapping">Mapovanie atribútov</a>
                 <a href="#results">Výsledky</a>
                 <a href="#about">O aplikácii</a>
@@ -169,6 +170,12 @@
 
                 </div>
 
+                <p class="method-note">
+                    Vlastné váhy sa uplatňujú pri výpočte
+                    faktorov metodiky OWASP.
+                    Ostatné hodnotiace modely zostávajú nezmenené.
+                </p>
+
                 <section id="framework-inputs">
 
                     <h2>02 – Hodnotiace atribúty</h2>
@@ -187,6 +194,126 @@
                     <div id="weights-inputs"></div>
 
                 </section>
+
+                <!-- ASISTOVANE MAPOVANIE ATRIBUTOV -->
+
+                <section id="assisted-mapping"
+                         class="assisted-mapping panel">
+
+                    <h2>Asistované mapovanie atribútov</h2>
+
+                    <p>
+                        Na základe údajov vybranej metodiky
+                        môže aplikácia navrhnúť hodnoty
+                        významovo podobných atribútov
+                        v ostatných hodnotiacich rámcoch.
+                    </p>
+
+                    <div class="form-group">
+
+                        <label for="mapping-source">
+                            Zdrojová metodika
+                        </label>
+
+                        <select id="mapping-source">
+
+                            <option value="iso">
+                                ISO/IEC 27005
+                            </option>
+
+                            <option value="nist">
+                                NIST SP 800-30
+                            </option>
+
+                            <option value="owasp">
+                                OWASP Risk Rating Methodology
+                            </option>
+
+                            <option value="enisa">
+                                ENISA
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mapping-warning">
+
+                        <strong>Metodické upozornenie:</strong>
+
+                        <p>
+                            Navrhované hodnoty vychádzajú
+                            z autorských pravidiel poradového
+                            mapovania hodnotiacich škál.
+                            Nejde o normatívne ani matematicky
+                            ekvivalentné prevody.
+                        </p>
+
+                        <p>
+                            Čiastkové faktory OWASP a dve
+                            zložky pravdepodobnosti NIST
+                            je potrebné posúdiť samostatne.
+                            Cloudový model ENISA sa má
+                            používať v zodpovedajúcom kontexte.
+                        </p>
+
+                    </div>
+
+                    <div class="button-group">
+
+                        <button
+                            type="button"
+                            id="suggest-mapping"
+                            class="btn-primary"
+                        >
+                            Navrhnúť hodnoty atribútov
+                        </button>
+
+                        <button
+                            type="button"
+                            id="apply-mapping"
+                            class="btn-secondary"
+                            disabled
+                        >
+                            Použiť navrhnuté hodnoty
+                        </button>
+
+                        <button
+                            type="button"
+                            id="clear-mapping"
+                            class="btn-secondary"
+                            disabled
+                        >
+                            Zrušiť návrh
+                        </button>
+
+                    </div>
+
+                    <div id="mapping-status"
+                         role="status"
+                         aria-live="polite">
+
+                        Zatiaľ nebol vytvorený návrh mapovania.
+
+                    </div>
+
+                    <div id="mapping-preview"
+                         aria-live="polite"
+                         hidden>
+                    </div>
+
+                    <div id="mapping-notes" hidden></div>
+
+                    <p class="method-note">
+                        Použitie navrhnutých hodnôt môže
+                        nahradiť existujúce hodnoty príslušných
+                        atribútov. Po ich použití je možné
+                        všetky hodnoty manuálne upraviť.
+                    </p>
+
+                </section>
+
+                <!-- KONIEC ASISTOVANEHO MAPOVANIA -->
 
                 <div class="button-group">
 
@@ -209,8 +336,9 @@
             <h2>Mapovanie rizikových atribútov</h2>
 
             <p>
-                Prehľad spoločných a špecifických atribútov
-                jednotlivých hodnotiacich rámcov.
+                Prehľad spoločných, čiastočne porovnateľných
+                a špecifických atribútov jednotlivých
+                hodnotiacich rámcov.
             </p>
 
             <div id="mapping-table"></div>
@@ -252,6 +380,12 @@
 
             <h3>Grafické porovnanie výsledkov</h3>
 
+            <p class="method-note">
+                Grafické porovnanie vyjadruje relatívne
+                poradie kategórií rizika, nie matematickú
+                ekvivalenciu výsledných skóre.
+            </p>
+
             <div id="comparison-chart"></div>
 
             <h3>Rizikové matice</h3>
@@ -279,7 +413,21 @@
             <p>
                 Aplikácia rozlišuje referenčné hodnotenie
                 podľa vybraných metodických modelov
-                a hodnotenie s používateľsky upravenými váhami.
+                a hodnotenie s používateľsky upravenými váhami
+                rizikových faktorov OWASP.
+            </p>
+
+            <p>
+                Súčasťou aplikácie je konceptuálne mapovanie
+                rizikových atribútov a rozhranie asistovaného
+                mapovania medzi vybranými hodnotiacimi škálami.
+            </p>
+
+            <p>
+                Pravidlá asistovaného mapovania predstavujú
+                autorský návrh podpory hodnotenia rizík.
+                Nenahrádzajú pôvodné výpočtové postupy
+                jednotlivých metodík.
             </p>
 
             <p>
