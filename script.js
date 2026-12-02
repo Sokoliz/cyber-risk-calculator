@@ -55,7 +55,31 @@ function escapeHTML(value) {
 }
 
 function getNumber(id) {
-    return Number($(id).value);
+
+    const field = $(id);
+
+    if (
+        !field ||
+        field.disabled ||
+        field.value.trim() === "" ||
+        !field.checkValidity()
+    ) {
+        throw new Error(
+            "Chýbajúca alebo neplatná hodnota: " + id
+        );
+    }
+
+    const value = Number(field.value);
+
+    if (!Number.isFinite(value)) {
+
+        throw new Error(
+            "Neplatná číselná hodnota: " + id
+        );
+    }
+
+    return value;
+}
 }
 
 function getMode() {
