@@ -623,3 +623,149 @@ const APP_CONFIG = {
         "#dc2626"
     ]
 };
+
+// =====================================================
+// CYBERRISK CALCULATOR
+// ASISTOVANE MAPOVANIE ATRIBUTOV
+// =====================================================
+
+// Autorske pravidla mapovania.
+// Nejde o normativne ani matematicky ekvivalentne prevody.
+
+const ASSISTED_MAPPING = (() => {
+
+    const scales = {
+        iso: [1, 2, 3, 4, 5],
+        nist: [0, 2, 5, 8, 10],
+        enisa: [0, 1, 2, 3, 4]
+    };
+
+    // Prevod medzi patstupnovymi skalami
+
+    function convert(value, from, to) {
+
+        if (
+            !Object.hasOwn(scales, from) ||
+            !Object.hasOwn(scales, to)
+        ) {
+            throw new Error("Neznáma hodnotiaca škála.");
+        }
+
+        const index = scales[from].indexOf(value);
+
+        if (index < 0) {
+            throw new Error("Neplatná hodnota škály.");
+        }
+
+        return scales[to][index];
+    }
+
+    // Prevod troch kategorii OWASP
+    // na patstupnovu skalu ISO
+
+    function ordinalFromOwasp(score) {
+
+        if (
+            !Number.isFinite(score) ||
+            score < 0 ||
+            score > 9
+        ) {
+            throw new Error("Neplatné skóre OWASP.");
+        }
+
+        if (score < 3) return 2;
+
+        if (score < 6) return 3;
+
+        return 4;
+    }
+
+    // Generovanie odporucanych hodnot
+
+    function suggest({
+        from,
+        likelihood,
+        impact,
+        impactType
+    }) {
+
+        const values = {};
+        const notes = [];
+
+        const p = from === "owasp"
+            ? ordinalFromOwasp(likelihood)
+            : convert(likelihood, from, "iso");
+
+        const d = from === "owasp"
+            ? ordinalFromOwasp(impact)
+            : convert(impact, from, "iso");
+
+        // ISO/IEC 27005
+
+        if (from !== "iso") {
+
+            values["iso-likelihood"] = p;
+
+            values["iso-impact"] = d;
+        }
+
+        // NIST SP 800-30
+
+        if (from !== "nist") {
+
+            values["nist-impact"] =
+                convert(d, "iso", "nist");
+        }
+
+        // ENISA - cloudovy model
+
+        if (from !== "enisa") {
+
+            values["enisa-likelihood"] =
+                convert(p, "iso", "enisa");
+
+            if (
+                from !== "owasp" ||
+                impactType === "business"
+            ) {
+
+                values["enisa-impact"] =
+                    convert(d, "iso", "enisa");
+
+            } else {
+
+                notes.push(
+                    "Technický dopad OWASP nemožno " +
+                    "priamo preniesť na obchodný dopad ENISA."
+                );
+            }
+        }
+
+        // Metodicke upozornenia
+
+        notes.push(
+            "Ide o autorské poradové odporúčania. " +
+            "Používateľ musí navrhnuté hodnoty potvrdiť."
+        );
+
+        notes.push(
+            "Dve zložky pravdepodobnosti NIST " +
+            "a čiastkové faktory OWASP " +
+            "sa zadávajú samostatne."
+        );
+
+        return {
+            values,
+            notes,
+            source: from,
+            status: "suggested"
+        };
+    }
+
+    return {
+        convert,
+        ordinalFromOwasp,
+        suggest
+    };
+
+})();
