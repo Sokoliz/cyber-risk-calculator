@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CyberRisk Calculator</title>
+
+    <meta name="description" content="Univerzálna kalkulačka kybernetických rizík pre ISO, NIST, OWASP a ENISA.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="container">
+            <div class="brand">
+                <span class="logo">CR</span>
+                <div>
+                    <h1>CyberRisk Calculator</h1>
+                    <p>Univerzálna kalkulačka kybernetických rizík</p>
+                </div>
+            </div>
+
+            <nav>
+                <a href="#scenario">Hodnotenie rizika</a>
+                <a href="#mapping">Mapovanie atribútov</a>
+                <a href="#results">Výsledky</a>
+                <a href="#about">O aplikácii</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <span class="tag">Nástroj kybernetickej bezpečnosti</span>
+
+            <h2>Jedno riziko. Štyri hodnotiace rámce.</h2>
+
+            <p>
+                Identifikujte, analyzujte a porovnávajte
+                kybernetické riziká prostredníctvom
+                metodík ISO/IEC 27005, NIST SP 800-30,
+                OWASP a ENISA.
+            </p>
+        </section>
+
+        <section class="framework-grid">
+
+            <article class="framework-card iso">
+                <h3>ISO/IEC 27005</h3>
+                <p>Riadenie rizík informačnej bezpečnosti</p>
+            </article>
+
+            <article class="framework-card nist">
+                <h3>NIST SP 800-30</h3>
+                <p>Hodnotenie rizík informačných systémov</p>
+            </article>
+
+            <article class="framework-card owasp">
+                <h3>OWASP</h3>
+                <p>Hodnotenie rizík aplikačnej bezpečnosti</p>
+            </article>
+
+            <article class="framework-card enisa">
+                <h3>ENISA</h3>
+                <p>Hodnotenie rizík cloud computingu</p>
+            </article>
+
+        </section>
+
+        <section id="scenario" class="panel">
+
+            <h2>01 – Rizikový scenár</h2>
+
+            <p>Zadajte základné informácie o hodnotenom riziku.</p>
+
+            <form id="risk-form">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="scenario-name">Názov rizika</label>
+                        <input
+                            type="text"
+                            id="scenario-name"
+                            placeholder="Napr. neoprávnený prístup k údajom"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="asset">Dotknuté aktívum</label>
+                        <input
+                            type="text"
+                            id="asset"
+                            placeholder="Napr. databáza zákazníkov"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="threat-source">Zdroj hrozby</label>
+                        <select id="threat-source">
+                            <option value="external">Externý útočník</option>
+                            <option value="internal">Interný útočník</option>
+                            <option value="employee">Chyba zamestnanca</option>
+                            <option value="technical">Technické zlyhanie</option>
+                            <option value="environmental">Environmentálna hrozba</option>
+                            <option value="other">Iný zdroj</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="threat">Hrozba</label>
+                        <input
+                            type="text"
+                            id="threat"
+                            placeholder="Opis identifikovanej hrozby"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vulnerability">Zraniteľnosť</label>
+                        <textarea
+                            id="vulnerability"
+                            placeholder="Opis identifikovanej zraniteľnosti"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="controls">Bezpečnostné opatrenia</label>
+                        <textarea
+                            id="controls"
+                            placeholder="Existujúce bezpečnostné opatrenia"
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Opis rizikového scenára</label>
+                    <textarea
+                        id="description"
+                        placeholder="Podrobnejší opis hodnoteného rizika"
+                    ></textarea>
+                </div>
+
+                <h3>Režim hodnotenia</h3>
+
+                <div class="mode-selection">
+
+                    <label>
+                        <input type="radio" name="mode"
+                               value="reference" checked>
+                        Referenčné hodnotenie
+                    </label>
+
+                    <label>
+                        <input type="radio" name="mode"
+                               value="weighted">
+                        Hodnotenie s vlastnými váhami
+                    </label>
+
+                </div>
+
+                <section id="framework-inputs">
+
+                    <h2>02 – Hodnotiace atribúty</h2>
+
+                    <div id="iso-inputs"></div>
+                    <div id="nist-inputs"></div>
+                    <div id="owasp-inputs"></div>
+                    <div id="enisa-inputs"></div>
+
+                </section>
+
+                <section id="weights-section" hidden>
+
+                    <h2>03 – Váhy rizikových faktorov</h2>
+
+                    <div id="weights-inputs"></div>
+
+                </section>
+
+                <div class="button-group">
+
+                    <button type="submit" class="btn-primary">
+                        Vypočítať riziko
+                    </button>
+
+                    <button type="reset" class="btn-secondary">
+                        Obnoviť formulár
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <section id="mapping" class="panel">
+
+            <h2>Mapovanie rizikových atribútov</h2>
+
+            <p>
+                Prehľad spoločných a špecifických atribútov
+                jednotlivých hodnotiacich rámcov.
+            </p>
+
+            <div id="mapping-table"></div>
+            <div id="mapping-visualization"></div>
+
+        </section>
+
+        <section id="results" class="panel">
+
+            <h2>Výsledky hodnotenia rizika</h2>
+
+            <div id="result-summary" aria-live="polite">
+                Zatiaľ nebolo vykonané hodnotenie rizika.
+            </div>
+
+            <div class="results-grid">
+
+                <article class="result-card iso">
+                    <h3>ISO/IEC 27005</h3>
+                    <div id="iso-result">—</div>
+                </article>
+
+                <article class="result-card nist">
+                    <h3>NIST SP 800-30</h3>
+                    <div id="nist-result">—</div>
+                </article>
+
+                <article class="result-card owasp">
+                    <h3>OWASP</h3>
+                    <div id="owasp-result">—</div>
+                </article>
+
+                <article class="result-card enisa">
+                    <h3>ENISA</h3>
+                    <div id="enisa-result">—</div>
+                </article>
+
+            </div>
+
+            <h3>Grafické porovnanie výsledkov</h3>
+
+            <div id="comparison-chart"></div>
+
+            <h3>Rizikové matice</h3>
+
+            <div id="risk-matrices"></div>
+
+            <button type="button" id="export-results"
+                    class="btn-secondary" disabled>
+                Exportovať výsledky
+            </button>
+
+        </section>
+
+        <section id="about" class="panel">
+
+            <h2>O aplikácii</h2>
+
+            <p>
+                CyberRisk Calculator je webová aplikácia
+                vytváraná v rámci bakalárskej práce
+                zameranej na analýzu, mapovanie a porovnanie
+                vybraných rámcov hodnotenia kybernetických rizík.
+            </p>
+
+            <p>
+                Aplikácia rozlišuje referenčné hodnotenie
+                podľa vybraných metodických modelov
+                a hodnotenie s používateľsky upravenými váhami.
+            </p>
+
+            <p>
+                Výsledky predstavujú podporu rozhodovania
+                a nenahrádzajú komplexný bezpečnostný audit.
+            </p>
+
+            <p>
+                <strong>Autor:</strong> Marek Sokol
+            </p>
+
+            <p>
+                Univerzita Konštantína Filozofa v Nitre<br>
+                Fakulta prírodných vied a informatiky<br>
+                Aplikovaná informatika
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2027 CyberRisk Calculator | Marek Sokol</p>
+            <p>ISO/IEC 27005 · NIST SP 800-30 · OWASP · ENISA</p>
+        </div>
+    </footer>
+
+    <script src="frameworks.js" defer></script>
+    <script src="script.js" defer></script>
+
+</body>
+</html>
