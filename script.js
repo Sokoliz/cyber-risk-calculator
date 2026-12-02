@@ -80,7 +80,6 @@ function getNumber(id) {
 
     return value;
 }
-}
 
 function getMode() {
     return document.querySelector(
