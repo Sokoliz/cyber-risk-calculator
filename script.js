@@ -1275,3 +1275,537 @@ document.addEventListener(
     "DOMContentLoaded",
     initializeApplication
 );
+
+
+// =====================================================
+// ASISTOVANE MAPOVANIE RIZIKOVYCH ATRIBUTOV
+// =====================================================
+
+let pendingMapping = null;
+
+// -----------------------------------------------------
+// Kontrola vstupnych atributov
+// -----------------------------------------------------
+
+function validateMappingFields(ids) {
+
+    for (const id of ids) {
+
+        const field = $(id);
+
+        if (
+            !field ||
+            field.disabled ||
+            field.value === "" ||
+            !field.checkValidity()
+        ) {
+
+            const label = document.querySelector(
+                `label[for="${id}"]`
+            );
+
+            throw new Error(
+                "Vyplňte atribút: " +
+                (label ? label.textContent.trim() : id)
+            );
+        }
+    }
+}
+
+// -----------------------------------------------------
+// Nacitanie hodnot zo zdrojovej metodiky
+// -----------------------------------------------------
+
+function getMappingSourceResult(source) {
+
+    switch (source) {
+
+        case "iso":
+
+            validateMappingFields([
+                "iso-likelihood",
+                "iso-impact"
+            ]);
+
+            return calculateISO();
+
+        case "nist":
+
+            validateMappingFields([
+                "nist-initiation",
+                "nist-adverse",
+                "nist-impact"
+            ]);
+
+            return calculateNIST();
+
+        case "owasp": {
+
+            const threatSource = $("threat-source").value;
+
+            if (
+                threatSource !== "external" &&
+                threatSource !== "internal"
+            ) {
+                throw new Error(
+                    "OWASP sa v tejto aplikácii " +
+                    "na zvolený zdroj hrozby neuplatňuje."
+                );
+            }
+
+            const impactType =
+                $("owasp-impact-type").value;
+
+            const impactFactors =
+                impactType === "business"
+                    ? FRAMEWORKS.owasp.businessImpact
+                    : FRAMEWORKS.owasp.technicalImpact;
+
+            const factors = [
+                ...FRAMEWORKS.owasp.threatAgent,
+                ...FRAMEWORKS.owasp.vulnerability,
+                ...impactFactors
+            ];
+
+            validateMappingFields(
+                factors.map(factor => factor.id)
+            );
+
+            if (getMode() === "weighted") {
+
+                validateMappingFields(
+                    factors.map(
+                        factor => `weight-${factor.id}`
+                    )
+                );
+            }
+
+            return calculateOWASP();
+        }
+
+        case "enisa":
+
+            validateMappingFields([
+                "enisa-likelihood",
+                "enisa-impact"
+            ]);
+
+            return calculateENISA();
+
+        default:
+
+            throw new Error(
+                "Neznáma zdrojová metodika."
+            );
+    }
+}
+
+// -----------------------------------------------------
+// Nazov cieloveho atributu
+// -----------------------------------------------------
+
+function getMappingFieldLabel(id) {
+
+    const label = document.querySelector(
+        `label[for="${id}"]`
+    );
+
+    const frameworkKey = id.split("-")[0];
+
+    const frameworkName =
+        FRAMEWORKS[frameworkKey]?.name ||
+        frameworkKey.toUpperCase();
+
+    const fieldName = label
+        ? label.textContent.trim()
+        : id;
+
+    return `${frameworkName} – ${fieldName}`;
+}
+
+// -----------------------------------------------------
+// Textova reprezentacia hodnoty atributu
+// -----------------------------------------------------
+
+function getMappingValueLabel(id, value) {
+
+    const field = $(id);
+
+    if (!field || value === "") {
+
+        return "Nevyplnené";
+    }
+
+    const option = [...field.options].find(
+        item => item.value === String(value)
+    );
+
+    return option
+        ? option.textContent.trim()
+        : String(value);
+}
+
+// -----------------------------------------------------
+// Zrusenie aktualneho navrhu
+// -----------------------------------------------------
+
+function clearMappingProposal(
+    message = "Zatiaľ nebol vytvorený návrh mapovania."
+) {
+
+    pendingMapping = null;
+
+    $("mapping-preview").innerHTML = "";
+    $("mapping-preview").hidden = true;
+
+    $("mapping-notes").innerHTML = "";
+    $("mapping-notes").hidden = true;
+
+    $("apply-mapping").disabled = true;
+    $("clear-mapping").disabled = true;
+
+    $("mapping-status").textContent = message;
+}
+
+// -----------------------------------------------------
+// Zobrazenie navrhovanych hodnot
+// -----------------------------------------------------
+
+function renderMappingProposal(proposal) {
+
+    const entries = Object.entries(proposal.values);
+
+    $("mapping-preview").innerHTML = `
+
+        <h3>Navrhované hodnoty atribútov</h3>
+
+        <p class="help-text">
+            Zdrojová metodika:
+            ${escapeHTML(
+                FRAMEWORKS[proposal.source].name
+            )}
+        </p>
+
+        <div class="table-wrapper">
+
+            <table class="mapping-preview-table">
+
+                <thead>
+                    <tr>
+                        <th>Cieľový atribút</th>
+                        <th>Pôvodná hodnota</th>
+                        <th>Navrhovaná hodnota</th>
+                        <th>Zmena</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${entries.map(([id, value]) => {
+
+                        const field = $(id);
+
+                        const currentValue =
+                            field ? field.value : "";
+
+                        const changed =
+                            currentValue !== String(value);
+
+                        return `
+
+                            <tr>
+
+                                <td>
+                                    ${escapeHTML(
+                                        getMappingFieldLabel(id)
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${escapeHTML(
+                                        getMappingValueLabel(
+                                            id,
+                                            currentValue
+                                        )
+                                    )}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        ${escapeHTML(
+                                            getMappingValueLabel(
+                                                id,
+                                                value
+                                            )
+                                        )}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    ${changed
+                                        ? "Navrhovaná zmena"
+                                        : "Bez zmeny"}
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }).join("")}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    `;
+
+    $("mapping-preview").hidden = false;
+
+    $("mapping-notes").innerHTML = `
+
+        <div class="mapping-warning">
+
+            <h4>Metodické poznámky</h4>
+
+            <ul>
+
+                ${proposal.notes.map(note => `
+                    <li>${escapeHTML(note)}</li>
+                `).join("")}
+
+            </ul>
+
+        </div>
+
+    `;
+
+    $("mapping-notes").hidden = false;
+
+    $("mapping-status").textContent =
+        "Návrh obsahuje " +
+        entries.length +
+        " odporúčaných hodnôt. " +
+        "Pred použitím ich skontrolujte.";
+
+    $("apply-mapping").disabled =
+        entries.length === 0;
+
+    $("clear-mapping").disabled = false;
+}
+
+// -----------------------------------------------------
+// Vytvorenie navrhu mapovania
+// -----------------------------------------------------
+
+function generateMappingProposal() {
+
+    clearMappingProposal();
+
+    try {
+
+        const source = $("mapping-source").value;
+
+        const result = getMappingSourceResult(source);
+
+        const proposal = ASSISTED_MAPPING.suggest({
+
+            from: source,
+
+            likelihood: result.probability,
+
+            impact: result.impact,
+
+            impactType: result.impactType
+
+        });
+
+        // Technicky dopad OWASP nie je automaticky
+        // ekvivalentny celkovemu dopadu ISO alebo NIST.
+
+        if (
+            source === "owasp" &&
+            result.impactType === "technical"
+        ) {
+
+            delete proposal.values["iso-impact"];
+            delete proposal.values["nist-impact"];
+
+            proposal.notes.push(
+                "Technický dopad OWASP sa automaticky " +
+                "neprenáša na celkový dopad ISO a NIST. " +
+                "Tieto atribúty posúďte samostatne."
+            );
+        }
+
+        // Kontrola dostupnosti cielovych atributov
+
+        for (
+            const [id, value]
+            of Object.entries(proposal.values)
+        ) {
+
+            const field = $(id);
+
+            const valid =
+                field &&
+                !field.disabled &&
+                [...field.options].some(
+                    option =>
+                        option.value === String(value)
+                );
+
+            if (!valid) {
+
+                throw new Error(
+                    "Neplatná cieľová hodnota: " + id
+                );
+            }
+        }
+
+        pendingMapping = proposal;
+
+        renderMappingProposal(proposal);
+
+    } catch (error) {
+
+        clearMappingProposal(
+            "Návrh sa nepodarilo vytvoriť: " +
+            error.message
+        );
+    }
+}
+
+// -----------------------------------------------------
+// Pouzitie navrhovanych hodnot
+// -----------------------------------------------------
+
+function applyMappingProposal() {
+
+    if (!pendingMapping) return;
+
+    const entries =
+        Object.entries(pendingMapping.values);
+
+    // Najskor overime vsetky cielove polia,
+    // aby nedoslo k ciastocnemu prepisaniu formulara.
+
+    for (const [id, value] of entries) {
+
+        const field = $(id);
+
+        if (
+            !field ||
+            field.disabled ||
+            ![...field.options].some(
+                option => option.value === String(value)
+            )
+        ) {
+
+            clearMappingProposal(
+                "Návrh už nie je aktuálny. " +
+                "Vytvorte nový návrh mapovania."
+            );
+
+            return;
+        }
+    }
+
+    let changedCount = 0;
+
+    for (const [id, value] of entries) {
+
+        const field = $(id);
+
+        if (field.value !== String(value)) {
+
+            field.value = String(value);
+
+            changedCount++;
+        }
+    }
+
+    invalidateResults();
+
+    clearMappingProposal(
+        "Mapovanie bolo použité. " +
+        "Počet zmenených atribútov: " +
+        changedCount +
+        ". Skontrolujte hodnoty a doplňte " +
+        "zostávajúce povinné atribúty."
+    );
+}
+
+// -----------------------------------------------------
+// Inicializacia asistovaneho mapovania
+// -----------------------------------------------------
+
+function initializeAssistedMapping() {
+
+    $("suggest-mapping").addEventListener(
+        "click",
+        generateMappingProposal
+    );
+
+    $("apply-mapping").addEventListener(
+        "click",
+        applyMappingProposal
+    );
+
+    $("clear-mapping").addEventListener(
+        "click",
+        () => clearMappingProposal(
+            "Návrh mapovania bol zrušený."
+        )
+    );
+
+    // Zmena vstupov zrusi neaktualny navrh.
+
+    function handleMappingInputChange(event) {
+
+        if (!pendingMapping) return;
+
+        if (
+            event.target.matches(
+                "input, select, textarea"
+            )
+        ) {
+
+            clearMappingProposal(
+                "Vstupné údaje boli zmenené. " +
+                "Vytvorte nový návrh mapovania."
+            );
+        }
+    }
+
+    $("risk-form").addEventListener(
+        "input",
+        handleMappingInputChange
+    );
+
+    $("risk-form").addEventListener(
+        "change",
+        handleMappingInputChange
+    );
+
+    $("risk-form").addEventListener(
+        "reset",
+        () => clearMappingProposal()
+    );
+
+    $("reset-weights").addEventListener(
+        "click",
+        () => clearMappingProposal(
+            "Váhy boli obnovené. " +
+            "Vytvorte nový návrh mapovania."
+        )
+    );
+
+    clearMappingProposal();
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeAssistedMapping
+);
