@@ -783,3 +783,221 @@ footer p {
         break-inside: avoid;
     }
 }
+
+/* =====================================================
+   ASISTOVANE MAPOVANIE ATRIBUTOV
+   ===================================================== */
+
+#assisted-mapping {
+    margin-top: 32px;
+    margin-bottom: 24px;
+    padding: 26px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    scroll-margin-top: 100px;
+}
+
+#assisted-mapping h2 {
+    margin-bottom: 14px;
+    color: #e2e8f0;
+}
+
+#assisted-mapping h3 {
+    margin-top: 20px;
+    margin-bottom: 14px;
+}
+
+#assisted-mapping .form-group {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#mapping-source {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* Metodicke upozornenia */
+
+.mapping-warning {
+    margin: 20px 0;
+    padding: 16px 20px;
+    background: rgba(245, 158, 11, 0.07);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.mapping-warning strong,
+.mapping-warning h4 {
+    color: #fbbf24;
+}
+
+.mapping-warning p {
+    margin: 8px 0;
+}
+
+.mapping-warning ul {
+    padding-left: 20px;
+    margin-top: 10px;
+}
+
+.mapping-warning li {
+    margin-bottom: 8px;
+}
+
+/* Metodicke poznamky */
+
+.method-note {
+    margin-top: 14px;
+    margin-bottom: 14px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* Ovladacie tlacidla */
+
+#assisted-mapping .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    margin-bottom: 20px;
+}
+
+#suggest-mapping {
+    background: #2563eb;
+    color: #ffffff;
+    transition: background 0.2s ease;
+}
+
+#suggest-mapping:hover {
+    background: #1d4ed8;
+}
+
+#apply-mapping:not(:disabled) {
+    background: #15803d;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+#apply-mapping:not(:disabled):hover {
+    background: #166534;
+}
+
+#assisted-mapping button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Stav mapovania */
+
+#mapping-status {
+    padding: 14px 16px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 8px;
+    color: #bfdbfe;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Nahlad navrhovanych hodnot */
+
+#mapping-preview {
+    margin-top: 24px;
+}
+
+#mapping-preview[hidden],
+#mapping-notes[hidden] {
+    display: none !important;
+}
+
+#assisted-mapping .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.mapping-preview-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.mapping-preview-table th {
+    padding: 14px;
+    background: #1e293b;
+    color: #e2e8f0;
+    text-align: left;
+    border-bottom: 1px solid #475569;
+}
+
+.mapping-preview-table td {
+    padding: 14px;
+    border-bottom: 1px solid #334155;
+    color: #cbd5e1;
+    vertical-align: middle;
+}
+
+.mapping-preview-table tbody tr:nth-child(even) {
+    background: rgba(30, 41, 59, 0.4);
+}
+
+.mapping-preview-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.06);
+}
+
+.mapping-preview-table td:nth-child(3) strong {
+    color: #4ade80;
+}
+
+.mapping-preview-table td:last-child {
+    color: #93c5fd;
+    font-size: 0.85rem;
+}
+
+/* Metodicke poznamky k navrhu */
+
+#mapping-notes {
+    margin-top: 20px;
+}
+
+/* Responzivny dizajn */
+
+@media (max-width: 768px) {
+
+    #assisted-mapping {
+        padding: 16px;
+        margin-top: 24px;
+    }
+
+    #assisted-mapping .button-group {
+        flex-direction: column;
+    }
+
+    #assisted-mapping .button-group button {
+        width: 100%;
+    }
+
+    #mapping-source {
+        max-width: 100%;
+    }
+
+    .mapping-warning {
+        padding: 12px 14px;
+    }
+
+    .mapping-preview-table th,
+    .mapping-preview-table td {
+        padding: 10px;
+    }
+}
